@@ -1,10 +1,10 @@
-// Звук в браузере: метроном и СИНТЕЗИРОВАННЫЙ эталон ударов через Web Audio.
-// Это не запись мриданги: тембр — грубое приближение по звуковым профилям
-// (audio/sound-profile.js, отсчёты считает чистая audio/dsp.js). Настоящий эталон —
-// фрагмент видео преподавателя (см. страницу урока).
+// Web Audio: recorded mode for the app; legacy synthesis for existing callers.
+// Legacy synthesis is a rough approximation (sound-profile.js / dsp.js).
+// Recorded mode never falls back to those voices.
 import { createPlan, eventsInPlan, planEnd, retimePlan } from './transport.js';
 import { normalizeProfile } from './sound-profile.js?v=0.3.1';
 import { renderStroke, sanitizeRate, ACCENT_GAIN } from './dsp.js?v=0.3.1';
+import { prepareRecordings, planStrokeIds, playRecording } from './recordings.js?v=0.4.0';
 
 export { createPlan };
 
@@ -104,6 +104,9 @@ export class Player {
     this.lastError = null;
     this.pausedAt = null;
     this.pendingSteps = new Map();
+    this.tailOutputs = new Map();
+    this.tailUntil = 0;
+    this.recordingReport = null;
   }
 
   /** Звук запланирован или идёт. Ожидание resume() сюда не входит — см. starting. */
@@ -142,7 +145,11 @@ export class Player {
    * @param {object} p.plan план из createPlan
    * @param {Map<string, object>} p.strokeSounds id удара → параметры звука
    * @param {string} p.metronomeId
-   * @param {boolean} p.playStrokes звучит ли синтезированный эталон
+   * @param {boolean} p.playStrokes звучат ли удары
+   * @param {'recorded'|'synth'} [p.audioMode] Legacy callers default to synthesis.
+   * @param {object} [p.recordings] Exact ID → source/layers manifest.
+   * @param {boolean} [p.requireRecordings] Single-stroke audition must not start silently.
+   * @param {(report: object) => void} [p.onRecordingsReady] Called before the clock starts.
    * @param {(ev: object) => void} [p.onStep]
    * @param {() => void} [p.onEnd]
    * @returns {Promise<'started' | 'cancelled' | 'failed'>} cancelled — запуск
@@ -178,6 +185,21 @@ export class Player {
         await this.ctx.resume();
       }
       if (this.ctx.state !== 'running') throw new Error('Звук приостановлен браузером');
+      if (gen !== this.gen) return 'cancelled';
+      if (p.audioMode === 'recorded' && p.playStrokes) {
+        const report = await prepareRecordings(this.ctx, planStrokeIds(p.plan), p.recordings);
+        if (gen !== this.gen) return 'cancelled';
+        this.recordingReport = report;
+        if (p.requireRecordings && (report.missing.length || report.failed.length)) {
+          throw new Error(report.failed.length
+            ? 'Не удалось загрузить запись этого удара. Попробуйте ещё раз.'
+            : 'Запись этого удара пока недоступна');
+        }
+        p.onRecordingsReady?.(report);
+        if (gen !== this.gen) return 'cancelled';
+        // Loading can outlast an OS interruption. Do not start a silent clock.
+        if (this.ctx.state !== 'running') throw new Error('Звук приостановлен браузером');
+      }
     } catch (e) {
       if (gen !== this.gen) return 'cancelled';
       this.pending = false;
@@ -191,6 +213,7 @@ export class Player {
     out.gain.value = this.volume;
     out.connect(ctx.destination);
     this.out = out;
+    this.tailUntil = 0;
     if (!resuming) this.plan = p.plan;
     this.params = p;
     this.t0 = resuming ? ctx.currentTime - this.pausedAt : ctx.currentTime + 0.1;
@@ -216,7 +239,11 @@ export class Player {
       if (p.playStrokes && !ev.rest) {
         // Несколько отдельных ударов в одной поддоле делят громкость, чтобы сумма не клиппировала.
         const level = ev.strokes.length > 1 ? 1 / Math.sqrt(ev.strokes.length) : 1;
-        for (const id of ev.strokes) playStroke(ctx, out, at, p.strokeSounds.get(id), ev.accent, level);
+        for (const id of ev.strokes) {
+          if (p.audioMode === 'recorded') {
+            this.tailUntil = Math.max(this.tailUntil, playRecording(ctx, out, at, this.recordingReport?.buffers.get(id), ev.accent, level));
+          } else playStroke(ctx, out, at, p.strokeSounds.get(id), ev.accent, level);
+        }
       }
       const delayMs = Math.max(0, (at - ctx.currentTime) * 1000);
       const gen = this.gen;
@@ -232,7 +259,7 @@ export class Player {
       const gen = this.gen;
       this.visualTimers.push(setTimeout(() => {
         if (gen !== this.gen || this.paused) return;
-        this.stop(); p.onEnd?.();
+        this.stop({ allowTail: true }); p.onEnd?.();
       }, endMs));
       clearInterval(this.timer);
       this.timer = 0; // «идёт», пока не сработает финальный таймер
@@ -253,7 +280,14 @@ export class Player {
 
   /** Freeze between attacks without suspending the iPhone audio session. */
   pause() {
-    if (!this.playing || this.pending) return false;
+    if (this.pending) {
+      // Pause while preloading cancels activation. A pending resume retains its
+      // saved plan and position; a first start has no elapsed position to save.
+      if (this.paused) { this.gen += 1; this.pending = false; }
+      else this.stop();
+      return true;
+    }
+    if (!this.playing) return false;
     const at = this.now();
     // A busy UI can delay visual callbacks even though their audio has sounded.
     // Account for those once before cancelling the remaining look-ahead window.
@@ -266,7 +300,7 @@ export class Player {
     }
     if (at >= planEnd(this.plan)) {
       const onEnd = this.params.onEnd;
-      this.stop(); onEnd?.();
+      this.stop({ allowTail: true }); onEnd?.();
       return false;
     }
     this.pausedAt = at;
@@ -275,7 +309,7 @@ export class Player {
     return true;
   }
 
-  clearPlayback() {
+  clearPlayback({ allowTail = false } = {}) {
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
     this.visualTimers.forEach(clearTimeout);
@@ -283,6 +317,15 @@ export class Player {
     this.pendingSteps.forEach(({ timer }) => clearTimeout(timer));
     this.pendingSteps.clear();
     if (this.out) {
+      if (allowTail && this.tailUntil > this.ctx.currentTime) {
+        const output = this.out;
+        const timer = setTimeout(() => {
+          output.disconnect(); this.tailOutputs.delete(output);
+        }, (this.tailUntil - this.ctx.currentTime) * 1000);
+        this.tailOutputs.set(output, timer);
+        this.out = null;
+        return;
+      }
       // Обрываем уже запланированные звуки, иначе после «Стоп» доигрывается окно.
       try { this.out.disconnect(); } catch { /* уже отключён */ }
       this.out = null;
@@ -290,12 +333,20 @@ export class Player {
   }
 
   /** Stop also discards the saved pause position and cancels pending resume. */
-  stop() {
+  stop({ allowTail = false } = {}) {
     this.gen += 1;
     this.pending = false;
-    this.clearPlayback();
+    if (!allowTail) {
+      for (const [output, timer] of this.tailOutputs) {
+        clearTimeout(timer);
+        try { output.disconnect(); } catch { /* already disconnected */ }
+      }
+      this.tailOutputs.clear();
+    }
+    this.clearPlayback({ allowTail });
     this.plan = null;
     this.params = null;
     this.pausedAt = null;
+    this.recordingReport = null;
   }
 }

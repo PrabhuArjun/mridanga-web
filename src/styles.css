@@ -824,3 +824,32 @@ body[data-page="home"] .screen { min-height: 100%; }
  .about-card .support-link {grid-column:2;grid-row:1/span 2;align-self:center;}
  .about-card .about-list,.about-card>p:last-of-type {grid-column:1/-1;}
 }
+
+/* 0.4.0: unmirrored instructor photographs with a permanent text fallback. */
+.hand-visual { display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:3px; min-width:0; max-width:100%; }
+.hand-photo { display:block; width:100%; height:100%; object-fit:contain; transform:none;
+  min-width:0; min-height:0; max-width:100%; border-radius:6px; color:var(--text); font-size:.7rem; }
+.hand-caption { display:block; font-size:.7rem; line-height:1.15; overflow-wrap:anywhere; }
+.fig-visual .hand-visual { flex:1 1 0; max-width:240px; }
+.fig-visual .hand-photo { height:clamp(96px, 25dvh, 230px); }
+.th-card .fig-visual .hand-photo { height:clamp(54px, 15dvh, 120px); }
+.ds-hand-in .hand-visual { width:100%; }
+.ds-hand-in .hand-photo { height:clamp(80px, 17dvh, 170px); }
+.ds-hand-in .hand-caption { font-size:.64rem; }
+.dn-gestures .hand-visual { width:clamp(44px, 13vw, 70px); }
+.dn-gestures .hand-photo { height:clamp(30px, 5dvh, 44px); }
+.dn-gestures .hand-caption { font-size:.55rem; }
+
+.cue-part .hand-photo { height:48px; width:60px; }
+.cue-part .hand-caption { font-size:.58rem; }
+@media (orientation:landscape) and (max-height:560px) {
+  .fig-visual .hand-photo { height:clamp(70px, 29dvh, 150px); }
+  .ds-hand-in .hand-photo { height:min(19dvh, 90px); }
+  .ds-hand-in .hand-caption { font-size:.58rem; }
+  .dn-gestures .hand-visual { width:42px; }
+  .dn-gestures .hand-photo { height:30px; }
+}
+@media (orientation:portrait) and (max-height:600px) {
+  .fig-visual .hand-photo { height:clamp(72px, 21dvh, 125px); }
+}

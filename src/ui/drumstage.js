@@ -8,9 +8,10 @@
 // руки, пауза, темп и поворот экрана не сдвигают барабан. Анимация одного касания — чистый
 // CSS у только что созданного элемента руки: таймеров нет, после «Пауза»/«Стоп» нечему
 // сработать позже. Разметка — чистые функции (tests/drum-stage.test.js).
-import { handSvg, sideHandSvg, mridangaSvg, timbreSvg, fingerWords } from './hand.js?v=0.3.2';
+import { mridangaSvg, timbreSvg, fingerWords } from './hand.js?v=0.3.2';
 import { timbreInfo, laneWords } from '../model/display.js?v=0.3.0';
 import { hitOf, sideMark } from '../model/drum-cue.js?v=0.3.3';
+import { handVisual } from './hand-visual.js?v=0.4.0';
 import { cueHint } from './stage.js?v=0.3.2';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -38,10 +39,10 @@ export function handSlotHtml(h, timbre = null) {
   const lw = laneWords(h.side);
   if (h.mode === 'detail' && h.hand) {
     const words = fingerWords(h.hand);
-    return `<div class="ds-hand-in" data-mode="detail">${handSvg(h.hand, { lane: h.side, size: 84, timbre })}
+    return `<div class="ds-hand-in" data-mode="detail">${handVisual(h.hand, { lane: h.side, caption: false })}
       <span class="ds-lane">${esc(lw.long)}</span>${words ? `<span class="ds-fingers">${esc(words)}</span>` : ''}</div>`;
   }
-  return `<div class="ds-hand-in" data-mode="side">${sideHandSvg({ lane: h.side, size: 84, timbre })}
+  return `<div class="ds-hand-in" data-mode="side">${handVisual(null, { lane: h.side })}
     <span class="ds-lane">${esc(lw.long)}</span></div>`;
 }
 
@@ -72,8 +73,8 @@ export function nextHtml(items) {
     const words = mark === 'Л+П' ? 'обе руки' : mark === 'Л' ? 'левая рука' : mark === 'П' ? 'правая рука' : '';
     const previewHands = ['left', 'right'].map(side => view.hands[side]).filter(Boolean).map(h =>
       h.mode === 'detail' && h.hand
-        ? handSvg(h.hand, { lane: h.side, size: 36, timbre: view.timbre })
-        : sideHandSvg({ lane: h.side, size: 36, timbre: view.timbre })).join('');
+        ? handVisual(h.hand, { lane: h.side, brief: true })
+        : handVisual(null, { lane: h.side })).join('');
     return `<div class="dn" data-slot="${head.id}"${view.accent ? ' data-accent="1"' : ''}${mark ? ` data-side="${esc(mark)}"` : ''}>`
       + `<span class="dn-head">${esc(head.text)}</span><b class="dn-syl">${esc(view.label)}</b>`
       + `${mark ? `<i class="dn-side" aria-label="${words}">${esc(mark)}</i>` : ''}${previewHands ? `<span class="dn-gestures">${previewHands}</span>` : ''}</div>`;

@@ -4,7 +4,7 @@
 // Что показывать, решает план воспроизведения (audio/transport.js): лента не
 // ведёт своего времени — ей передают позицию, вычисленную по часам звука.
 import { cueWindow, eventBySeq } from '../audio/transport.js';
-import { handSvg } from './hand.js?v=0.3.2';
+import { handVisual } from './hand-visual.js?v=0.4.0';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -47,7 +47,7 @@ export function cueCardHtml(cue, state, { compact = false } = {}) {
   // Одновременный удар: две схемы рядом — меньше и с короткой подписью руки, чтобы влезть в узкую карточку.
   const size = cue.together ? 24 : compact ? 30 : 36;
   const laneText = (p) => (cue.together ? (LANE_SHORT[p.lane] ?? p.lane).split(' · ')[0] : (LANE_SHORT[p.lane] ?? p.lane));
-  const hands = cue.parts.map((p) => `<span class="cue-part">${handSvg(p.hand, { lane: p.lane, tentative: tentative || p.hand.status !== 'confirmed', size })}<span class="cue-lane">${esc(laneText(p))}</span></span>`).join(cue.together ? '<span class="cue-plus" aria-label="одновременно">+</span>' : '');
+  const hands = cue.parts.map((p) => `<span class="cue-part">${handVisual(p.hand, { lane: p.lane })}<span class="cue-lane">${esc(laneText(p))}</span></span>`).join(cue.together ? '<span class="cue-plus" aria-label="одновременно">+</span>' : '');
   // На карточке — краткая подпись (hand.short), сохраняющая приём и порядок движений;
   // полная — в словаре «Удары» и во всплывающей подсказке карточки.
   const handsOf = cue.combos.length ? cue.combos.map((c) => c.hand ?? { hint: c.label }) : cue.parts.map((p) => p.hand);

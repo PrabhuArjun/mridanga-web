@@ -9,11 +9,13 @@ import {
   normalizeProgress, recordRun, markRep, toggleLadderStep, setLessonDone, lessonSummary,
   exerciseProgress, emptyProgress,
 } from './model/progress.js';
-import { Player } from './audio/engine.js?v=0.3.1';
+import { Player } from './audio/engine.js?v=0.4.0';
 import { createPlan, eventBySeq } from './audio/transport.js';
-import { buildSoundProfiles, FAMILY_INFO } from './audio/sound-profile.js?v=0.3.1';
-import { createLane } from './ui/lane.js?v=0.3.2';
-import { handSvg, drumSvg, timbreSvg } from './ui/hand.js?v=0.3.2';
+import { RECORDINGS } from './model/natural-media.js?v=0.4.0';
+import { recordingNotice } from './audio/recordings.js?v=0.4.0';
+import { handVisual } from './ui/hand-visual.js?v=0.4.0';
+import { createLane } from './ui/lane.js?v=0.4.0';
+import { timbreSvg } from './ui/hand.js?v=0.3.2';
 import { techKey } from './model/cue.js';
 import { practiceCue, drumCue } from './model/drum-cue.js?v=0.3.3';
 import { METRONOME_MODES } from './audio/scheduler.js';
@@ -27,14 +29,14 @@ import {
 import { SECTIONS, parseRoute, href, breadcrumb, backHref, bottomTabs } from './model/nav.js?v=0.3.7';
 import { normalizeNarration, narrationFor } from './model/narration.js?v=0.3.0';
 import { createNarrator } from './ui/narrator.js?v=0.3.0';
-import { createDrumStage } from './ui/drumstage.js?v=0.3.3';
+import { createDrumStage } from './ui/drumstage.js?v=0.4.0';
 import { openTempoPicker, showDialog, clampTempo, tempoLabel } from './ui/tempo.js?v=0.3.0';
 import {
   esc, stripHtml, bindStrip, focusTab, pagerHtml, bindPager, icon,
 } from './ui/widgets.js?v=0.3.0';
 import { setupSupport } from './ui/support.js?v=0.3.8';
 
-const APP_VERSION = '0.3.8';
+const APP_VERSION = '0.4.0';
 const KEYS = { overrides: 'mridanga.overrides.v1', progress: 'mridanga.progress.v1', last: 'mridanga.last.v1' };
 const app = document.getElementById('app');
 const topBar = document.getElementById('top');
@@ -182,9 +184,9 @@ function strokeFigure(s, { size = 96 } = {}) {
     ? s.status === 'confirmed' && !s.conflict && s.hand?.status === 'confirmed' && parts.every((p) => trustedHand(p))
     : Boolean(trustedHand(s));
   const visual = ok
-    ? parts.map((p) => handSvg(trustedHand(p), { lane: p.lane, timbre: strokeTimbre(p, strokeMap), size: combo ? Math.round(size * 0.7) : size }))
+    ? parts.map((p) => handVisual(trustedHand(p), { lane: p.lane, caption: false }))
       .join(combo ? '<span class="sc-plus" aria-label="одновременно">+</span>' : '')
-    : drumSvg({ size: Math.round(size * 1.1) });
+    : handVisual(null, { lane: s.lane });
   const t = timbreInfo(strokeTimbre(s, strokeMap));
   return `<figure class="fig">
     <div class="fig-syl">${esc(s.label)}</div>
@@ -197,24 +199,22 @@ function strokeFigure(s, { size = 96 } = {}) {
 // practiceCue / drumCue (model/drum-cue.js) keep the syllable and audio but omit
 // that hand illustration.
 
-/** Звуковые профили всех ударов; один и тот же для практики, «Послушать» и проверки звука. */
-function soundMap() {
-  // Составной удар («Так», «Дхин») звучит слоями своих составляющих (audio/sound-profile.js).
-  return buildSoundProfiles(C.strokes);
-}
+const recordingLabel = id => strokeMap.get(id)?.label ?? id;
+const recordingWarning = report => recordingNotice(report, recordingLabel);
 
 function startFailureText() {
+  if (player.lastError?.message?.toLowerCase().includes('запис')) return player.lastError.message;
   return 'Браузер не включил звук. Нажмите ещё раз; на телефоне проверьте беззвучный режим.';
 }
 
-/** Синтезированный звук одного удара по кнопке «Послушать». */
+/** Запись одного удара по кнопке «Послушать». */
 function hearStroke(id, statusEl) {
   narrator.stop();
   endPractice();
   const r = parsePattern(id, { strokes: C.strokes, subdivision: 1, symbols: C.config.symbols });
   player.start({
-    plan: createPlan(buildCycleTimeline(r.beats, 60), { maxCycles: 1 }), strokeSounds: soundMap(), metronomeId: 'off', playStrokes: true,
-  }).then((st) => { if (statusEl) statusEl.textContent = st === 'failed' ? startFailureText() : ''; });
+    plan: createPlan(buildCycleTimeline(r.beats, 60), { maxCycles: 1 }), audioMode: 'recorded', recordings: RECORDINGS, metronomeId: 'off', playStrokes: true, requireRecordings: true,
+  }).then((st) => { if (st === 'cancelled') return; if (statusEl) statusEl.textContent = st === 'failed' ? startFailureText() : ''; });
 }
 
 // ---------- озвучка ----------
@@ -560,7 +560,7 @@ function mountTrainer(root, ex, { sandbox = false, lesson = null } = {}) {
   const syncControls = () => {
     play.textContent = player.paused && run ? '▶ Продолжить' : '▶ Играть';
     play.disabled = Boolean(run) && !player.paused || player.starting;
-    pause.disabled = !run || !player.playing || player.starting;
+    pause.disabled = !run || (!player.playing && !player.starting);
     stop.disabled = !run;
     $('state').textContent = !run ? 'Готово к игре' : player.starting ? 'Включаю звук…' : player.paused ? 'На паузе' : 'Играет';
   };
@@ -618,8 +618,8 @@ function mountTrainer(root, ex, { sandbox = false, lesson = null } = {}) {
       refreshInfo();
     }
   };
-  const finish = () => {
-    player.stop();
+  const finish = (natural = false) => {
+    if (!natural) player.stop();
     commit(true);
     run = null;
     if (practice?.root === root) practice = null;
@@ -635,6 +635,7 @@ function mountTrainer(root, ex, { sandbox = false, lesson = null } = {}) {
   };
   pause.addEventListener('click', () => {
     if (!run || !player.pause()) return;
+    if (!player.paused) { finish(); return; }
     if (cur >= 0) stage.hold();
     commit(false);
     syncControls();
@@ -675,7 +676,8 @@ function mountTrainer(root, ex, { sandbox = false, lesson = null } = {}) {
     const thisRun = run;
     player.setVolume(practiceVolume);
     const pending = player.start({
-      plan, strokeSounds: soundMap(), metronomeId: metroVal, playStrokes: synth,
+      plan, audioMode: 'recorded', recordings: RECORDINGS, metronomeId: metroVal, playStrokes: synth,
+      onRecordingsReady: report => { if (run === thisRun) msg.textContent = recordingWarning(report); },
       onStep: (ev) => {
         if (run !== thisRun) return;
         // Первое событие нового темпа: циклы прежнего темпа записываются с прежним темпом.
@@ -692,7 +694,7 @@ function mountTrainer(root, ex, { sandbox = false, lesson = null } = {}) {
         $('c-strokes').textContent = String(run.heard.strokes);
         $('c-cycles').textContent = String(run.heard.cycles);
       },
-      onEnd: () => { if (run === thisRun) finish(); },
+      onEnd: () => { if (run === thisRun) finish(true); },
     });
     syncControls();
     const status = await pending;
@@ -978,7 +980,7 @@ function viewAbout(r) {
       <div class="th-top"><h1>О приложении</h1>${narrationHtml(track)}</div>
       <p>Ритмические мантры с подсказками и метрономом.</p>
       <ul class="about-list">
-        <li>${icon('sound', 22)}<span>Тембры ударов синтезированы.</span></li>
+        <li>${icon('sound', 22)}<span>Звуки ударов — фрагменты записей преподавателя. Для части приёмов запись пока недоступна.</span></li>
         <li>${icon('play', 22)}<span>Ровный пульс для изучения слогов.</span></li>
         <li>${icon('chart', 22)}<span>Счётчик воспроизведения. Прогресс — самооценка.</span></li>
       </ul>
@@ -1014,11 +1016,7 @@ function diagInfoText() {
 function viewSound(r) {
   setChrome(r);
   player.setVolume(DIAG_VOLUME);
-  const previewProfiles = soundMap();
-  const auditoryLabel = (st) => {
-    if (!C.strokes.some(other => other.id !== st.id && other.label === st.label)) return st.label;
-    return `${st.label} · ${FAMILY_INFO[previewProfiles.get(st.id).family].label.toLowerCase()}`;
-  };
+  const auditoryLabel = st => `${st.label}${laneWords(st.lane).long ? ' · ' + laneWords(st.lane).long : ''}`;
   const exercises = allLessons().flatMap((l) => l.exercises.map((e) => ({ e, l })));
   const el = screen('sound', `
     <article class="card sound-card">
@@ -1080,18 +1078,23 @@ function viewSound(r) {
     clearProbe('остановлено');
     info();
   };
-  const startPlan = async (title, plan, { metronomeId = 'off', playStrokes = false, showLane = null } = {}) => {
+  const startPlan = async (title, plan, { metronomeId = 'off', playStrokes = false, requireRecordings = false, showLane = null } = {}) => {
     narrator.stop();
     const my = ++probe;
     clearProbe(`включаю звук: ${title}…`);
     const onLane = showLane?.(plan);
+    let warning = '';
     const status = await player.start({
-      plan, strokeSounds: soundMap(), metronomeId, playStrokes,
+      plan, audioMode: 'recorded', recordings: RECORDINGS, metronomeId, playStrokes, requireRecordings,
+      onRecordingsReady: report => {
+        warning = recordingWarning(report);
+        if (probe === my && warning) stateEl.textContent = warning;
+      },
       onStep: (ev) => { if (probe === my) { blink(); onLane?.(ev); } },
       onEnd: () => { if (probe === my) { clearProbe(`закончено: ${title}`); info(); } },
     });
     if (probe !== my) return; // за время ожидания нажали «Стоп» или выбрали другую пробу
-    if (status === 'started') stateEl.textContent = `играет: ${title}`;
+    if (status === 'started') stateEl.textContent = [warning, `играет: ${title}`].filter(Boolean).join(' ');
     else clearProbe(status === 'failed' ? startFailureText() : 'остановлено');
     info();
   };
@@ -1104,10 +1107,9 @@ function viewSound(r) {
   const restTimeline = (bpm) => buildCycleTimeline(parsePattern('-', { strokes: C.strokes, subdivision: 1, symbols: C.config.symbols }).beats, bpm);
   $('click').addEventListener('click', () => startPlan('один щелчок', createPlan(restTimeline(60), { maxCycles: 1 }), { metronomeId: 'every1' }));
   el.querySelectorAll('[data-diag-stroke]').forEach((b) => b.addEventListener('click', () => {
-    // Тот же профиль, что в практике (soundMap), с коротким названием типа звука в строке состояния.
-    const fam = previewProfiles.get(b.dataset.diagStroke)?.family;
+    // Та же запись, что в практике, без подмены отсутствующего приёма.
     const rr = parsePattern(b.dataset.diagStroke, { strokes: C.strokes, subdivision: 1, symbols: C.config.symbols });
-    startPlan(`удар ${strokeMap.get(b.dataset.diagStroke).label}${fam ? ` · ${FAMILY_INFO[fam].label}` : ''}`, createPlan(buildCycleTimeline(rr.beats, 60), { maxCycles: 1 }), { playStrokes: true });
+    startPlan(`удар ${strokeMap.get(b.dataset.diagStroke).label}`, createPlan(buildCycleTimeline(rr.beats, 60), { maxCycles: 1 }), { playStrokes: true, requireRecordings: true });
   }));
   $('metro').addEventListener('click', () => {
     const bpm = Number($('metro-rate').value);
