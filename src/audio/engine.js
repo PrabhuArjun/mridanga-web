@@ -4,7 +4,7 @@
 import { createPlan, eventsInPlan, planEnd, retimePlan } from './transport.js';
 import { normalizeProfile } from './sound-profile.js?v=0.3.1';
 import { renderStroke, sanitizeRate, ACCENT_GAIN } from './dsp.js?v=0.3.1';
-import { prepareRecordings, planStrokeIds, playRecording } from './recordings.js?v=0.4.0';
+import { prepareRecordings, planStrokeIds, playRecording } from './recordings.js?v=0.4.1';
 
 export { createPlan };
 

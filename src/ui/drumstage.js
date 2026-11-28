@@ -11,7 +11,7 @@
 import { mridangaSvg, timbreSvg, fingerWords } from './hand.js?v=0.3.2';
 import { timbreInfo, laneWords } from '../model/display.js?v=0.3.0';
 import { hitOf, sideMark } from '../model/drum-cue.js?v=0.3.3';
-import { handVisual } from './hand-visual.js?v=0.4.0';
+import { handVisual } from './hand-visual.js?v=0.4.1';
 import { cueHint } from './stage.js?v=0.3.2';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -23,6 +23,7 @@ export function drumStageHtml() {
       <div class="ds-head" data-el="head"></div>
       <div class="ds-hint" data-el="hint"></div>
       <div class="ds-timbre" data-el="timbre"></div>
+      <div class="ds-neutral" data-el="neutral"></div>
     </div>
     <div class="ds-scene">
       <div class="ds-hand ds-left" data-el="left" data-side="left" data-active="0"></div>
@@ -42,7 +43,7 @@ export function handSlotHtml(h, timbre = null) {
     return `<div class="ds-hand-in" data-mode="detail">${handVisual(h.hand, { lane: h.side, caption: false })}
       <span class="ds-lane">${esc(lw.long)}</span>${words ? `<span class="ds-fingers">${esc(words)}</span>` : ''}</div>`;
   }
-  return `<div class="ds-hand-in" data-mode="side">${handVisual(null, { lane: h.side })}
+  return `<div class="ds-hand-in" data-mode="side">${handVisual(null, { lane: h.side, label: h.label })}
     <span class="ds-lane">${esc(lw.long)}</span></div>`;
 }
 
@@ -60,7 +61,7 @@ export function hintOf(view) {
   if (g) return g;
   const sides = ['left', 'right'].filter((s) => view.hands[s]);
   if (sides.length === 2) return 'Обе руки вместе';
-  return sides.length ? `${laneWords(sides[0]).short} рука` : '';
+  return sides.length ? `${laneWords(sides[0]).short} рука` : 'Приём не указан';
 }
 
 /** Две маленькие подсказки: «Далее» и «Потом». */
@@ -74,7 +75,7 @@ export function nextHtml(items) {
     const previewHands = ['left', 'right'].map(side => view.hands[side]).filter(Boolean).map(h =>
       h.mode === 'detail' && h.hand
         ? handVisual(h.hand, { lane: h.side, brief: true })
-        : handVisual(null, { lane: h.side })).join('');
+        : handVisual(null, { lane: h.side, label: view.label })).join('') || handVisual(null, { label: view.label, brief: true });
     return `<div class="dn" data-slot="${head.id}"${view.accent ? ' data-accent="1"' : ''}${mark ? ` data-side="${esc(mark)}"` : ''}>`
       + `<span class="dn-head">${esc(head.text)}</span><b class="dn-syl">${esc(view.label)}</b>`
       + `${mark ? `<i class="dn-side" aria-label="${words}">${esc(mark)}</i>` : ''}${previewHands ? `<span class="dn-gestures">${previewHands}</span>` : ''}</div>`;
@@ -92,7 +93,7 @@ export function createDrumStage(root) {
   const el = (k) => root.querySelector(`[data-el="${k}"]`);
   const n = {
     stage: el('dstage'), head: el('head'), syl: el('syl'), hint: el('hint'), timbre: el('timbre'),
-    left: el('left'), right: el('right'), drum: el('drum'), next: el('next'),
+    left: el('left'), right: el('right'), neutral: el('neutral'), drum: el('drum'), next: el('next'),
   };
   return {
     hold() { n.stage.setAttribute('data-mode', 'paused'); },
@@ -117,6 +118,7 @@ export function createDrumStage(root) {
         n[side].innerHTML = handSlotHtml(h, stroke ? view.timbre : null);
         n[side].setAttribute('data-active', h ? '1' : '0');
       }
+      n.neutral.innerHTML = stroke && !view.hands.left && !view.hands.right ? handVisual(null, { label: view.label }) : '';
       n.drum.setAttribute('data-hit', stroke ? hitOf(view) : '');
       n.next.innerHTML = nextHtml(NEXT_HEADS.map((head, i) => ({ head, view: next[i] ?? null })));
     },

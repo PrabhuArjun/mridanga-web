@@ -1,163 +1,163 @@
-// Real excerpts and instructor photographs. Provenance is kept in docs/natural-media.json.
+// Source excerpts cleaned locally; source photographs for theory. Provenance: docs/natural-media.json.
 export const RECORDINGS = {
   "te": {
-    "src": "/content/recordings/te.wav",
+    "src": "/content/recordings/te.wav?v=0.4.1",
     "source": {
       "video": "V02",
-      "start": 76.03133,
-      "end": 76.22133
+      "start": 76.03034,
+      "end": 76.33034
     }
   },
   "re": {
-    "src": "/content/recordings/re.wav",
+    "src": "/content/recordings/re.wav?v=0.4.1",
     "source": {
       "video": "V02",
-      "start": 77.03754,
-      "end": 77.23754
-    }
-  },
-  "ke": {
-    "src": "/content/recordings/ke.wav",
-    "source": {
-      "video": "V01",
-      "start": 87.80992,
-      "end": 87.98992
-    }
-  },
-  "ta": {
-    "src": "/content/recordings/ta.wav",
-    "source": {
-      "video": "V01",
-      "start": 111.71546,
-      "end": 112.00546
-    }
-  },
-  "da_l": {
-    "src": "/content/recordings/da_l.wav",
-    "source": {
-      "video": "V01",
-      "start": 334.48821,
-      "end": 334.96821
+      "start": 77.036531,
+      "end": 77.356531
     }
   },
   "da_r": {
-    "src": "/content/recordings/da_r.wav",
+    "src": "/content/recordings/da_r.wav?v=0.4.1",
     "source": {
       "video": "V02",
-      "start": 73.93292,
-      "end": 74.26292
+      "start": 73.931927,
+      "end": 74.331927
     }
   },
   "gi": {
-    "src": "/content/recordings/gi.wav",
+    "src": "/content/recordings/gi.wav?v=0.4.1",
     "source": {
       "video": "V02",
-      "start": 75.01546,
-      "end": 75.47546
+      "start": 75.014467,
+      "end": 75.514467
     }
   },
   "de": {
-    "src": "/content/recordings/de.wav",
+    "src": "/content/recordings/de.wav?v=0.4.1",
     "source": {
       "video": "V02",
-      "start": 79.759,
-      "end": 80.259
+      "start": 79.758005,
+      "end": 80.238005
     }
   },
   "na": {
-    "src": "/content/recordings/na.wav",
+    "src": "/content/recordings/na.wav?v=0.4.1",
     "source": {
       "video": "V02",
-      "start": 80.72904,
-      "end": 80.99904
+      "start": 80.72805,
+      "end": 81.12805
+    }
+  },
+  "ke": {
+    "src": "/content/recordings/ke.wav?v=0.4.1",
+    "source": {
+      "video": "V01",
+      "start": 87.808912,
+      "end": 88.058912
+    }
+  },
+  "ta": {
+    "src": "/content/recordings/ta.wav?v=0.4.1",
+    "source": {
+      "video": "V01",
+      "start": 111.714467,
+      "end": 112.074467
+    }
+  },
+  "da_l": {
+    "src": "/content/recordings/da_l.wav?v=0.4.1",
+    "source": {
+      "video": "V01",
+      "start": 334.487211,
+      "end": 335.037211
     }
   },
   "dhi": {
-    "src": "/content/recordings/dhi.wav",
+    "src": "/content/recordings/dhi.wav?v=0.4.1",
     "source": {
       "video": "V03",
-      "start": 16.84754,
-      "end": 17.23754
-    }
-  },
-  "na2": {
-    "src": "/content/recordings/na2.wav",
-    "source": {
-      "video": "V09",
-      "start": 54.975,
-      "end": 55.225
-    }
-  },
-  "ti": {
-    "src": "/content/recordings/ti.wav",
-    "source": {
-      "video": "V09",
-      "start": 64.01996,
-      "end": 64.19996
-    }
-  },
-  "ti_res": {
-    "src": "/content/recordings/ti_res.wav",
-    "source": {
-      "video": "V09",
-      "start": 69.51221,
-      "end": 69.86221
-    }
-  },
-  "di": {
-    "src": "/content/recordings/di.wav",
-    "source": {
-      "video": "V08",
-      "start": 130.14742,
-      "end": 130.46742
-    }
-  },
-  "di_held": {
-    "src": "/content/recordings/di_held.wav",
-    "source": {
-      "video": "V09",
-      "start": 166.52875,
-      "end": 166.79875
-    }
-  },
-  "slide": {
-    "src": "/content/recordings/slide.wav",
-    "source": {
-      "video": "V10",
-      "start": 84.98592,
-      "end": 85.89592
-    }
-  },
-  "tet": {
-    "src": "/content/recordings/tet.wav",
-    "source": {
-      "video": "V10",
-      "start": 262.02871,
-      "end": 262.29871
-    }
-  },
-  "ki": {
-    "src": "/content/recordings/ke.wav",
-    "source": {
-      "video": "V01",
-      "start": 87.80992,
-      "end": 87.98992
-    }
-  },
-  "ko": {
-    "src": "/content/recordings/ke.wav",
-    "source": {
-      "video": "V01",
-      "start": 87.80992,
-      "end": 87.98992
+      "start": 16.846531,
+      "end": 17.346531
     }
   },
   "ni": {
-    "src": "/content/recordings/te.wav",
+    "src": "/content/recordings/ni.wav?v=0.4.1",
     "source": {
-      "video": "V02",
-      "start": 76.03133,
-      "end": 76.22133
+      "video": "V03",
+      "start": 21.400998,
+      "end": 21.740998
+    }
+  },
+  "ki": {
+    "src": "/content/recordings/ki.wav?v=0.4.1",
+    "source": {
+      "video": "V08",
+      "start": 46.1,
+      "end": 46.38
+    }
+  },
+  "ko": {
+    "src": "/content/recordings/ko.wav?v=0.4.1",
+    "source": {
+      "video": "V08",
+      "start": 48.860998,
+      "end": 49.140998
+    }
+  },
+  "na2": {
+    "src": "/content/recordings/na2.wav?v=0.4.1",
+    "source": {
+      "video": "V09",
+      "start": 54.973991,
+      "end": 55.323991
+    }
+  },
+  "ti": {
+    "src": "/content/recordings/ti.wav?v=0.4.1",
+    "source": {
+      "video": "V09",
+      "start": 64.018957,
+      "end": 64.268957
+    }
+  },
+  "ti_res": {
+    "src": "/content/recordings/ti_res.wav?v=0.4.1",
+    "source": {
+      "video": "V09",
+      "start": 69.511202,
+      "end": 69.961202
+    }
+  },
+  "di": {
+    "src": "/content/recordings/di.wav?v=0.4.1",
+    "source": {
+      "video": "V08",
+      "start": 130.146417,
+      "end": 130.596417
+    }
+  },
+  "di_held": {
+    "src": "/content/recordings/di_held.wav?v=0.4.1",
+    "source": {
+      "video": "V09",
+      "start": 166.527755,
+      "end": 166.927755
+    }
+  },
+  "slide": {
+    "src": "/content/recordings/slide.wav?v=0.4.1",
+    "source": {
+      "video": "V10",
+      "start": 84.984921,
+      "end": 85.894921
+    }
+  },
+  "tet": {
+    "src": "/content/recordings/tet.wav?v=0.4.1",
+    "source": {
+      "video": "V10",
+      "start": 266.343991,
+      "end": 266.693991
     }
   },
   "tak": {

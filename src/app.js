@@ -9,12 +9,12 @@ import {
   normalizeProgress, recordRun, markRep, toggleLadderStep, setLessonDone, lessonSummary,
   exerciseProgress, emptyProgress,
 } from './model/progress.js';
-import { Player } from './audio/engine.js?v=0.4.0';
+import { Player } from './audio/engine.js?v=0.4.1';
 import { createPlan, eventBySeq } from './audio/transport.js';
-import { RECORDINGS } from './model/natural-media.js?v=0.4.0';
-import { recordingNotice } from './audio/recordings.js?v=0.4.0';
-import { handVisual } from './ui/hand-visual.js?v=0.4.0';
-import { createLane } from './ui/lane.js?v=0.4.0';
+import { RECORDINGS } from './model/natural-media.js?v=0.4.1';
+import { recordingNotice } from './audio/recordings.js?v=0.4.1';
+import { handVisual } from './ui/hand-visual.js?v=0.4.1';
+import { createLane } from './ui/lane.js?v=0.4.1';
 import { timbreSvg } from './ui/hand.js?v=0.3.2';
 import { techKey } from './model/cue.js';
 import { practiceCue, drumCue } from './model/drum-cue.js?v=0.3.3';
@@ -29,14 +29,14 @@ import {
 import { SECTIONS, parseRoute, href, breadcrumb, backHref, bottomTabs } from './model/nav.js?v=0.3.7';
 import { normalizeNarration, narrationFor } from './model/narration.js?v=0.3.0';
 import { createNarrator } from './ui/narrator.js?v=0.3.0';
-import { createDrumStage } from './ui/drumstage.js?v=0.4.0';
+import { createDrumStage } from './ui/drumstage.js?v=0.4.1';
 import { openTempoPicker, showDialog, clampTempo, tempoLabel } from './ui/tempo.js?v=0.3.0';
 import {
   esc, stripHtml, bindStrip, focusTab, pagerHtml, bindPager, icon,
 } from './ui/widgets.js?v=0.3.0';
 import { setupSupport } from './ui/support.js?v=0.3.8';
 
-const APP_VERSION = '0.4.0';
+const APP_VERSION = '0.4.1';
 const KEYS = { overrides: 'mridanga.overrides.v1', progress: 'mridanga.progress.v1', last: 'mridanga.last.v1' };
 const app = document.getElementById('app');
 const topBar = document.getElementById('top');
@@ -175,7 +175,7 @@ function seqChips(ex, max = 12) {
 }
 
 /** Крупная фигура удара: слог, схема кисти (только подтверждённая) или общий значок, тембр. */
-function strokeFigure(s, { size = 96 } = {}) {
+function strokeFigure(s, { size = 96, mode = 'illustration' } = {}) {
   if (!s) return '';
   const combo = Boolean(s.combination?.length);
   const parts = combo ? s.combination.map((id) => strokeMap.get(id)) : [s];
@@ -183,15 +183,16 @@ function strokeFigure(s, { size = 96 } = {}) {
   const ok = combo
     ? s.status === 'confirmed' && !s.conflict && s.hand?.status === 'confirmed' && parts.every((p) => trustedHand(p))
     : Boolean(trustedHand(s));
+  const knownLane = s.status === 'confirmed' && (!s.conflict || s.conflictScope === 'volume') ? s.lane : 'unknown';
   const visual = ok
-    ? parts.map((p) => handVisual(trustedHand(p), { lane: p.lane, caption: false }))
+    ? parts.map((p) => handVisual(trustedHand(p), { lane: p.lane, mode, caption: false }))
       .join(combo ? '<span class="sc-plus" aria-label="одновременно">+</span>' : '')
-    : handVisual(null, { lane: s.lane });
+    : handVisual(null, { lane: knownLane, mode, label: s.label });
   const t = timbreInfo(strokeTimbre(s, strokeMap));
   return `<figure class="fig">
     <div class="fig-syl">${esc(s.label)}</div>
     <div class="fig-visual">${visual}</div>
-    <figcaption><span class="sc-timbre" data-timbre="${t.id}">${timbreSvg(t.id, 20)}<span>${esc(t.word)}</span></span>${laneWords(s.lane).long ? ` <span class="muted">${esc(laneWords(s.lane).long)}</span>` : ''}</figcaption>
+    <figcaption><span class="sc-timbre" data-timbre="${t.id}">${timbreSvg(t.id, 20)}<span>${esc(t.word)}</span></span>${laneWords(knownLane).long ? ` <span class="muted">${esc(laneWords(knownLane).long)}</span>` : ''}</figcaption>
   </figure>`;
 }
 
@@ -815,8 +816,8 @@ function theoryVisual(page, lesson, pages) {
   const ex = lesson.exercises[0];
   if (page.kind === 'step') {
     const { ids, tokens } = mentionedStrokes(page.text, lesson);
-    if (ids.length && tokens.length <= 3) {
-      return `<div class="figs" data-n="${ids.length}">${ids.slice(0, 3).map((id) => strokeFigure(strokeMap.get(id), { size: ids.length > 1 ? 80 : 110 })).join('')}</div>`;
+    if (ids.length && ids.length <= 3) {
+      return `<div class="figs" data-n="${ids.length}">${ids.slice(0, 3).map((id) => strokeFigure(strokeMap.get(id), { size: ids.length > 1 ? 80 : 110, mode: 'photo' })).join('')}</div>`;
     }
     if (tokens.length > 3) {
       return `<div class="seq">${tokens.map((t) => `<span class="syl-chip">${esc(t)}</span>`).join('')}</div>`;
@@ -907,6 +908,7 @@ function viewStrokes(r) {
         <div class="st-visual">${strokeFigure(s, { size: 140 })}</div>
         <div class="st-text">
           ${hand ? `<p class="st-hint">${esc(hand.short ?? hand.hint)}</p>` : ''}
+          ${['ki', 'ko'].includes(s.id) ? '<p class="small muted">Тот же приём, что «Ке»</p>' : ''}
           <div class="row"><button type="button" data-hear="${esc(s.id)}">${icon('sound', 22)}<span>Послушать</span></button>
             <span class="small muted" data-hear-st role="status"></span></div>
           ${text ? `<details class="st-more"><summary>Подробнее</summary><p class="small">${esc(text)}</p></details>` : ''}

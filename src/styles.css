@@ -825,7 +825,7 @@ body[data-page="home"] .screen { min-height: 100%; }
  .about-card .about-list,.about-card>p:last-of-type {grid-column:1/-1;}
 }
 
-/* 0.4.0: unmirrored instructor photographs with a permanent text fallback. */
+/* 0.4.1: unmirrored instructor photographs with a permanent text fallback. */
 .hand-visual { display:flex; flex-direction:column; align-items:center; justify-content:center;
   gap:3px; min-width:0; max-width:100%; }
 .hand-photo { display:block; width:100%; height:100%; object-fit:contain; transform:none;
@@ -852,4 +852,58 @@ body[data-page="home"] .screen { min-height: 100%; }
 }
 @media (orientation:portrait) and (max-height:600px) {
   .fig-visual .hand-photo { height:clamp(72px, 21dvh, 125px); }
+}
+
+/* Anatomical atlas: only verified right-hand cells; left drawings alone mirror. */
+.hand-picture { position:relative; display:block; flex:none; width:clamp(54px, 17dvh, 160px); max-width:100%; aspect-ratio:1; }
+.hand-sprite { display:block; width:100%; height:100%; background-image:url('/content/illustrations/hands.png');
+  background-size:400% 300%; background-position:0 0; background-repeat:no-repeat; }
+.hand-picture[data-pose="index"] .hand-sprite { background-position:33.333333% 0; }
+.hand-picture[data-pose="middle"] .hand-sprite { background-position:66.666667% 0; }
+.hand-picture[data-pose="index-middle"] .hand-sprite { background-position:100% 0; }
+.hand-picture[data-pose="heel"] .hand-sprite { background-position:0 100%; }
+.hand-picture[data-pose="slap"] .hand-sprite { background-position:33.333333% 100%; }
+.hand-picture[data-mirror="1"] { transform:scaleX(-1); }
+.hand-picture[data-pose="heel"]::after { content:""; position:absolute; left:39%; top:77%; width:30%; height:12%;
+  border-radius:50%; background:#32a5d766; border:1px solid #65cbf0b3; }
+.hand-picture .hand-photo { position:absolute; inset:0; width:100%; height:100%; transform:none; }
+.hand-caption { text-align:center; }
+.fig-visual { min-width:0; max-width:100%; }
+.fig-visual .hand-picture { width:clamp(72px, 25dvh, 230px); }
+.th-card .fig-visual .hand-picture { width:clamp(54px, 15dvh, 120px); }
+.ds-hand-in .hand-picture { width:min(100%, 17dvh, 160px); }
+.dn-gestures .hand-picture { width:clamp(30px, 5dvh, 44px); }
+.cue-part .hand-picture { width:48px; }
+.ds-neutral:empty { display:none; }
+.ds-neutral { flex:0 0 100%; display:flex; justify-content:center; }
+.ds-neutral .hand-picture { width:clamp(30px, 6dvh, 52px); }
+.ds-neutral .hand-caption { font-size:.64rem; }
+@media (orientation:landscape) and (max-height:560px) {
+  .fig-visual .hand-picture { width:clamp(70px, 29dvh, 150px); }
+  .ds-hand-in .hand-picture { width:min(100%, 19dvh, 90px); }
+  .dn-gestures .hand-picture { width:28px; }
+  .ds-neutral { flex:0 1 auto; }
+  .ds-neutral .hand-visual { flex-direction:row; }
+  .ds-neutral .hand-picture { width:24px; }
+}
+@media (orientation:portrait) and (max-height:600px) {
+  .fig-visual .hand-picture { width:clamp(72px, 18dvh, 108px); }
+  .th-card .fig-visual .hand-picture { width:54px; }
+}
+
+.hand-visual[data-mode="photo"] .hand-sprite { visibility:hidden; }
+/* A simultaneous stroke shares the available card width between both hands. */
+.fig { width:100%; max-width:100%; }
+.fig-visual { width:100%; justify-content:center; }
+/* Portrait gives the main anatomical drawings room without moving the drum. */
+@media (orientation:portrait) {
+  .dstage { --drum-w:clamp(112px, 33vw, 140px); }
+  .ds-hand-in .hand-picture { width:min(130px, 22dvh, calc(100% + 24px)); max-width:none; }
+  .dn-gestures .hand-visual { width:clamp(50px, 17vw, 64px); }
+  .dn-gestures .hand-picture { width:clamp(50px, 8dvh, 64px); }
+  .ds-next { height:min(100%, 88px); }
+}
+@media (orientation:portrait) and (max-height:640px) {
+  .ds-next { height:68px; }
+  .dn-gestures .hand-visual, .dn-gestures .hand-picture { width:50px; }
 }
