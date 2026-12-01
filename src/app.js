@@ -36,7 +36,7 @@ import {
 } from './ui/widgets.js?v=0.3.0';
 import { setupSupport } from './ui/support.js?v=0.3.8';
 
-const APP_VERSION = '0.4.2';
+const APP_VERSION = '0.4.3';
 const KEYS = { overrides: 'mridanga.overrides.v1', progress: 'mridanga.progress.v1', last: 'mridanga.last.v1' };
 const app = document.getElementById('app');
 const topBar = document.getElementById('top');
@@ -486,7 +486,7 @@ function mountTrainer(root, ex, { sandbox = false, lesson = null } = {}) {
 
   // Настройки прогона (меняются в окне «Настройки», пока не играет).
   let rate = slow;
-  let cyclesVal = '4';
+  let cyclesVal = ['Infinity', '1', '2', '4', '8'].includes(last.practiceCycles) ? last.practiceCycles : 'Infinity';
   let metroVal = ex.ladder ? 'every1' : 'beat';
   let synth = true;
   const title = lesson ? lessonTab(lesson) : ex.title;
@@ -505,7 +505,7 @@ function mountTrainer(root, ex, { sandbox = false, lesson = null } = {}) {
     <div class="tr-panel">
       <div class="tr-info">
         <div class="counter"><span>Удары</span><b data-el="c-strokes">0</b></div>
-        <div class="counter"><span>Циклы</span><b data-el="c-cycles">0</b></div>
+        <button type="button" class="counter" data-act="cycles" aria-haspopup="dialog"><span data-el="cycle-limit">Циклы ∞</span><b data-el="c-cycles">0</b></button>
         <button type="button" class="tempo-btn" data-act="tempo" aria-haspopup="dialog"></button>
       </div>
       <div class="transport" role="group" aria-label="Воспроизведение">
@@ -525,6 +525,18 @@ function mountTrainer(root, ex, { sandbox = false, lesson = null } = {}) {
   const pause = act('pause');
   const stop = act('stop');
   const tempoBtn = act('tempo');
+  const cyclesBtn = act('cycles');
+  const showCycleLimit = () => {
+    const unlimited = cyclesVal === 'Infinity';
+    $('cycle-limit').textContent = unlimited ? 'Циклы ∞' : `Циклы ×${cyclesVal}`;
+    cyclesBtn.setAttribute('aria-label', `Циклы: ${unlimited ? 'без ограничения' : cyclesVal}. Изменить`);
+    cyclesBtn.title = unlimited ? 'Без ограничения — до «Паузы» или «Стоп»' : `Повторить ${cyclesVal} раз`;
+  };
+  showCycleLimit();
+  cyclesBtn.addEventListener('click', () => {
+    act('settings').click();
+    root.querySelector('dialog[open] [data-s="cycles"]')?.focus();
+  });
 
   const timelineAt = (n) => buildCycleTimeline(parsed.beats, beatBpmFromStrokeRate(n, ex.subdivision));
   // До старта сцена показывает первые удары из того же плана, по которому пойдёт звук.
@@ -723,8 +735,8 @@ function mountTrainer(root, ex, { sandbox = false, lesson = null } = {}) {
       <div class="set-grid" data-set-panel="sound">
         ${locked ? '<p class="sheet-note set-lock">Для смены настроек нажмите «Стоп».</p>' : ''}
         <label>Повторять <select data-s="cycles"${locked ? ' disabled' : ''}>
-          <option value="1">1 цикл</option><option value="2">2 цикла</option><option value="4">4 цикла</option>
-          <option value="8">8 циклов</option><option value="Infinity">без остановки</option></select></label>
+          <option value="Infinity">Без ограничения</option><option value="1">1 цикл</option>
+          <option value="2">2 цикла</option><option value="4">4 цикла</option><option value="8">8 циклов</option></select></label>
         <label>Метроном <select data-s="metro"${locked ? ' disabled' : ''}>${METRONOME_MODES.map((m) => `<option value="${m.id}">${esc(m.label)}</option>`).join('')}</select></label>
         <label class="check"><input type="checkbox" data-s="synth"${synth ? ' checked' : ''}${locked ? ' disabled' : ''}> Звук ударов</label>
         <label>Громкость <input type="range" data-s="vol" min="0" max="100" value="${Math.round(practiceVolume * 100)}" aria-valuetext="${Math.round(practiceVolume * 100)}%"></label>
@@ -752,6 +764,8 @@ function mountTrainer(root, ex, { sandbox = false, lesson = null } = {}) {
     s('cycles').addEventListener('change', () => {
       if (run) return;
       cyclesVal = s('cycles').value;
+      saveLast({ practiceCycles: cyclesVal });
+      showCycleLimit();
       viewPlan = previewPlan();
       renderStage();
     });
