@@ -36,7 +36,7 @@ import {
 } from './ui/widgets.js?v=0.3.0';
 import { setupSupport } from './ui/support.js?v=0.3.8';
 
-const APP_VERSION = '0.4.1';
+const APP_VERSION = '0.4.2';
 const KEYS = { overrides: 'mridanga.overrides.v1', progress: 'mridanga.progress.v1', last: 'mridanga.last.v1' };
 const app = document.getElementById('app');
 const topBar = document.getElementById('top');

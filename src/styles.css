@@ -907,3 +907,27 @@ body[data-page="home"] .screen { min-height: 100%; }
   .ds-next { height:68px; }
   .dn-gestures .hand-visual, .dn-gestures .hand-picture { width:50px; }
 }
+
+/* Open palm for named fingers: gesture stays neutral; colour marks contact. */
+.hand-picture[data-pose="palm"] .hand-sprite,
+.hand-picture[data-pose="index"] .hand-sprite,
+.hand-picture[data-pose="middle"] .hand-sprite,
+.hand-picture[data-pose="index-middle"] .hand-sprite {
+  background-image:url('/content/illustrations/open-palm.png');
+  background-size:100% 100%; background-position:center;
+}
+.hand-picture[data-pose="index"]::before,
+.hand-picture[data-pose="middle"]::before,
+.hand-picture[data-pose="index-middle"]::before,
+.hand-picture[data-pose="index-middle"]::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:rgba(0,159,240,.55);
+}
+.hand-picture[data-pose="index"]::before,
+.hand-picture[data-pose="index-middle"]::before {
+  clip-path:polygon(34.5% 40%,32% 29%,31% 15%,31.3% 11%,32.4% 8.7%,34% 8%,36% 8.5%,37.8% 10.3%,39% 14%,40.5% 28%,43% 39%);
+}
+.hand-picture[data-pose="middle"]::before,
+.hand-picture[data-pose="index-middle"]::after {
+  clip-path:polygon(45.5% 39%,45.6% 8%,46% 4.5%,47.5% 2%,49.5% 1.2%,51.7% 1.9%,53.2% 4%,54% 7%,54.2% 39%);
+}
