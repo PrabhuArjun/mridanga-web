@@ -39,7 +39,8 @@ export function handSlotHtml(h, timbre = null) {
   if (!h) return '';
   const lw = laneWords(h.side);
   if (h.mode === 'detail' && h.hand) {
-    const words = fingerWords(h.hand);
+    const n = h.hand.shape === 'fingers' ? h.hand.fingers?.length : 0;
+    const words = n > 1 ? `${n} пальц${n === 5 ? 'ев' : 'а'}` : fingerWords(h.hand);
     return `<div class="ds-hand-in" data-mode="detail">${handVisual(h.hand, { lane: h.side, caption: false })}
       <span class="ds-lane">${esc(lw.long)}</span>${words ? `<span class="ds-fingers">${esc(words)}</span>` : ''}</div>`;
   }

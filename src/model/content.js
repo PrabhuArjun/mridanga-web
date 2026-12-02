@@ -85,6 +85,7 @@ function handErrors(s, badStatus) {
   }
   if (h.shape !== 'fingers' && h.fingers) out.push(`${where}: пальцы указаны, а форма — «${h.shape}»`);
   if (h.shape === 'count' && !(Number.isInteger(h.count) && h.count >= 1 && h.count <= 5)) out.push(`${where}: число пальцев от 1 до 5`);
+  if (h.then != null && (h.shape !== 'count' || !Number.isInteger(h.then) || h.then < 1 || h.then > 5)) out.push(`${where}: следующее число пальцев от 1 до 5`);
   if (h.shape === 'together' && !s.combination?.length) out.push(`${where}: «одновременно» только у составного удара`);
   if (s.combination?.length && h.shape !== 'together') out.push(`${where}: у составного удара форма «together»`);
   if (h.shape === 'unknown' && h.status === 'confirmed') out.push(`${where}: неизвестный приём не может быть подтверждён`);

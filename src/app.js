@@ -4,7 +4,7 @@
 import {
   parsePattern, buildCycleTimeline, countStrokes, tempoLadder, slotLabel, beatBpmFromStrokeRate,
 } from './model/notation.js';
-import { validateContent } from './model/content.js';
+import { validateContent } from './model/content.js?v=0.4.4';
 import {
   normalizeProgress, recordRun, markRep, toggleLadderStep, setLessonDone, lessonSummary,
   exerciseProgress, emptyProgress,
@@ -13,8 +13,8 @@ import { Player } from './audio/engine.js?v=0.4.1';
 import { createPlan, eventBySeq } from './audio/transport.js';
 import { RECORDINGS } from './model/natural-media.js?v=0.4.1';
 import { recordingNotice } from './audio/recordings.js?v=0.4.1';
-import { handVisual } from './ui/hand-visual.js?v=0.4.1';
-import { createLane } from './ui/lane.js?v=0.4.1';
+import { handVisual } from './ui/hand-visual.js?v=0.4.4';
+import { createLane } from './ui/lane.js?v=0.4.4';
 import { timbreSvg } from './ui/hand.js?v=0.3.2';
 import { techKey } from './model/cue.js';
 import { practiceCue, drumCue } from './model/drum-cue.js?v=0.3.3';
@@ -25,18 +25,18 @@ import { createPracticeRun } from './model/practice-run.js';
 import { techniqueReliability } from './model/reliability.js';
 import {
   spell, spellLesson, lessonTab, moduleTab, strokeTimbre, timbreInfo, trustedHand, laneWords, paginate,
-} from './model/display.js?v=0.3.0';
+} from './model/display.js?v=0.4.4';
 import { SECTIONS, parseRoute, href, breadcrumb, backHref, bottomTabs } from './model/nav.js?v=0.3.7';
 import { normalizeNarration, narrationFor } from './model/narration.js?v=0.3.0';
 import { createNarrator } from './ui/narrator.js?v=0.3.0';
-import { createDrumStage } from './ui/drumstage.js?v=0.4.1';
+import { createDrumStage } from './ui/drumstage.js?v=0.4.4';
 import { openTempoPicker, showDialog, clampTempo, tempoLabel } from './ui/tempo.js?v=0.3.0';
 import {
   esc, stripHtml, bindStrip, focusTab, pagerHtml, bindPager, icon,
 } from './ui/widgets.js?v=0.3.0';
 import { setupSupport } from './ui/support.js?v=0.3.8';
 
-const APP_VERSION = '0.4.3';
+const APP_VERSION = '0.4.4';
 const KEYS = { overrides: 'mridanga.overrides.v1', progress: 'mridanga.progress.v1', last: 'mridanga.last.v1' };
 const app = document.getElementById('app');
 const topBar = document.getElementById('top');

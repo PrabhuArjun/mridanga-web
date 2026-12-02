@@ -4,7 +4,7 @@
 // Что показывать, решает план воспроизведения (audio/transport.js): лента не
 // ведёт своего времени — ей передают позицию, вычисленную по часам звука.
 import { cueWindow, eventBySeq } from '../audio/transport.js';
-import { handVisual } from './hand-visual.js?v=0.4.1';
+import { handVisual } from './hand-visual.js?v=0.4.4';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 

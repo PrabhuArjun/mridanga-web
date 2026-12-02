@@ -854,7 +854,7 @@ body[data-page="home"] .screen { min-height: 100%; }
   .fig-visual .hand-photo { height:clamp(72px, 21dvh, 125px); }
 }
 
-/* Anatomical atlas: only verified right-hand cells; left drawings alone mirror. */
+/* Legacy atlas positions; the five-finger open palm and contact masks override below. */
 .hand-picture { position:relative; display:block; flex:none; width:clamp(54px, 17dvh, 160px); max-width:100%; aspect-ratio:1; }
 .hand-sprite { display:block; width:100%; height:100%; background-image:url('/content/illustrations/hands.png');
   background-size:400% 300%; background-position:0 0; background-repeat:no-repeat; }
@@ -931,3 +931,21 @@ body[data-page="home"] .screen { min-height: 100%; }
 .hand-picture[data-pose="index-middle"]::after {
   clip-path:polygon(45.5% 39%,45.6% 8%,46% 4.5%,47.5% 2%,49.5% 1.2%,51.7% 1.9%,53.2% 4%,54% 7%,54.2% 39%);
 }
+
+/* 0.4.4: one anatomically LEFT open palm, mirrored only for right-hand cues.
+   Contact markers are explicit verified digits, never inferred from a count. */
+.hand-picture[data-pose] .hand-sprite {background-image:url('/content/illustrations/open-palm.png');background-size:100% 100%;background-position:center;}
+.hand-picture[data-pose]::before,.hand-picture[data-pose]::after {content:none;}
+.hand-contact {position:absolute;inset:0;pointer-events:none;background:rgba(0,159,240,.55);}
+.hand-contact[data-contact="index"] {clip-path:polygon(34.5% 40%,32% 29%,31% 15%,31.3% 11%,32.4% 8.7%,34% 8%,36% 8.5%,37.8% 10.3%,39% 14%,40.5% 28%,43% 39%);}
+.hand-contact[data-contact="middle"] {clip-path:polygon(45.5% 39%,45.6% 8%,46% 4.5%,47.5% 2%,49.5% 1.2%,51.7% 1.9%,53.2% 4%,54% 7%,54.2% 39%);}
+.hand-contact[data-contact="ring"] {clip-path:polygon(56% 42%,57.5% 25%,59% 13%,60% 10%,62% 8.8%,64.3% 9.3%,66% 11%,67% 15%,66% 27%,64.5% 43%);}
+.hand-contact[data-contact="little"] {clip-path:polygon(65.5% 49%,69% 36%,72% 27%,74.5% 23.5%,77% 22.7%,79% 24.5%,80% 28%,79% 34%,75% 47%,72% 54%);}
+.hand-contact[data-contact="thumb"] {clip-path:polygon(7% 49%,9% 46.5%,12% 46%,17% 48%,25% 54%,35% 63%,39% 69%,35% 74%,24% 65%,16% 59%,10% 54%);}
+.hand-contact[data-contact="palm"] {clip-path:polygon(34% 42%,43% 39%,55% 39%,64% 43%,73% 53%,73% 65%,70% 75%,61% 84%,40% 83%,32% 73%,27% 64%,30% 52%);}
+.hand-contact[data-contact="heel"] {clip-path:ellipse(16% 9% at 49% 79%);}
+
+.hand-count {position:absolute;left:37%;top:55%;min-width:26%;padding:.08em .12em;border-radius:.25em;background:#08334f;color:#a3e5ff;font:bold 1em/1.2 system-ui;text-align:center;}
+.hand-clarification {font:500 .64rem/1.15 system-ui;color:var(--muted,#c4b6a7);text-align:center;max-width:100%;}
+
+.hand-picture[data-mirror="1"] .hand-count {transform:scaleX(-1);}

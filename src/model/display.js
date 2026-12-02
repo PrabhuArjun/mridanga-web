@@ -130,7 +130,7 @@ export function timbreInfo(t) {
  * расхождений нет, приём назван. Иначе — только слог и общий значок.
  */
 export function trustedHand(stroke) {
-  if (!trusted(stroke)) return null;
+  if (stroke?.status !== 'confirmed' || (stroke.conflict && stroke.conflictScope !== 'volume')) return null;
   const h = stroke.hand;
   return h && h.status === 'confirmed' && h.shape !== 'unknown' ? h : null;
 }
