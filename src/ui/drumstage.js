@@ -11,7 +11,7 @@
 import { mridangaSvg, timbreSvg, fingerWords } from './hand.js?v=0.3.2';
 import { timbreInfo, laneWords } from '../model/display.js?v=0.3.0';
 import { hitOf, sideMark } from '../model/drum-cue.js?v=0.3.3';
-import { handVisual } from './hand-visual.js?v=0.4.1';
+import { handVisual } from './hand-visual.js?v=0.4.5';
 import { cueHint } from './stage.js?v=0.3.2';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

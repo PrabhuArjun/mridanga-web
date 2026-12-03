@@ -35,7 +35,7 @@ export function handVisual(hand, { lane = 'unknown', photos = HAND_PHOTOS, mode 
     ? `${hand.count} пальц.${nextCount ? ` → ${nextCount}` : ''}` : '';
   const group = known && shape === 'fingers' && safeHand.fingers.length > 1 ? `${safeHand.fingers.length} пальц${safeHand.fingers.length === 5 ? 'ев' : 'а'}` : '';
   const words = !known ? `${label ? `${label} · ` : ''}${text}`
-    : brief ? group || count || fingerWords(safeHand) || detail || text
+    : brief ? (group && safeHand.short) || group || count || fingerWords(safeHand) || detail || text
       : `${text}${detail && !text.includes(detail) ? ` · ${detail}` : ''}`;
   const key = mode === 'photo' && known ? handSourceKey(hand) : null;
   const photo = key ? photos[key] : null;

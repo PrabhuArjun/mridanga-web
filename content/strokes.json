@@ -10,7 +10,7 @@
       ],
       "lane": "right",
       "glyph": "small",
-      "technique": "Три пальца вместе; звук делается поворотом запястья, плечо неподвижно, локоть зафиксирован.",
+      "technique": "Глухой удар правой рукой: средний, безымянный и мизинец вместе. Звук делается поворотом запястья; плечо неподвижно, локоть зафиксирован.",
       "status": "confirmed",
       "sources": [
         {
@@ -37,22 +37,31 @@
         "gain": 0.45
       },
       "hand": {
-        "shape": "count",
-        "count": 3,
-        "hint": "3 пальца вместе",
-        "note": "Количество подтверждено. Какие именно анатомические пальцы работают — по доступным кадрам и речи однозначно не установлено.",
+        "shape": "fingers",
+        "hint": "Средний, безымянный и мизинец; глухой удар",
+        "note": "Анатомический состав сверен по последовательности кадров, положению большого и указательного и повторным показам, а не выводится только из числа пальцев.",
         "status": "confirmed",
         "source": {
           "video": "V01",
           "t": "00:44"
         },
         "review": {
-          "date": "2026-12-02",
-          "video": "V01",
-          "interval": "00:47–00:54",
-          "method": "visual + cached ASR",
-          "result": "Известно количество; анатомический состав группы не установлен. Без догадки по числу."
-        }
+          "date": "2026-12-03",
+          "method": "original-video continuous frame transitions + cross-lesson repeated gesture; cached ASR for timing only",
+          "sources": [
+            "V01 47.6–54",
+            "V12 157–167"
+          ],
+          "result": "middle, ring, little",
+          "timbreBasis": "Muted label follows correction in player feedback supplied by user03Dec; observed retained contact supports closed action. The word muted is not claimed as a quotation from source speech.",
+          "independentSourceReview": "Visual group accepted after native closeups; pedagogical teacher acceptance not implied."
+        },
+        "fingers": [
+          "middle",
+          "ring",
+          "little"
+        ],
+        "short": "Глухо · 3 пальца"
       }
     },
     {
@@ -543,7 +552,7 @@
       "aliases": [],
       "lane": "right",
       "glyph": "small",
-      "technique": "Два пальца вместе, остаются на мембране (в мантре «Рела»).",
+      "technique": "Указательный и средний пальцы правой руки вместе; после удара остаются на мембране. Вариант «На» из мантры «Рела» (V09 00:54–01:04).",
       "status": "confirmed",
       "sources": [
         {
@@ -559,23 +568,31 @@
         "gain": 0.45
       },
       "hand": {
-        "shape": "count",
-        "count": 2,
-        "hint": "2 пальца вместе, остаются на мембране",
-        "short": "2 пальца вместе, не отрывать",
-        "note": "Количество подтверждено. Какие именно анатомические пальцы работают — по доступным кадрам и речи однозначно не установлено.",
+        "shape": "fingers",
+        "hint": "Указательный и средний вместе; остаются на мембране",
+        "short": "2 пальца · удержать",
+        "note": "Анатомический состав сверен по последовательности кадров, положению большого и указательного и повторным показам, а не выводится только из числа пальцев.",
         "status": "confirmed",
         "source": {
           "video": "V09",
           "t": "00:54"
         },
         "review": {
-          "date": "2026-12-02",
-          "video": "V09",
-          "interval": "00:54–00:58",
-          "method": "visual + cached ASR",
-          "result": "Известно количество; анатомический состав группы не установлен. Без догадки по числу."
-        }
+          "date": "2026-12-03",
+          "method": "original-video continuous frame transitions + cross-lesson repeated gesture; cached ASR for timing only",
+          "sources": [
+            "V09 55.84–56.12",
+            "V09 58–61",
+            "V09 62–64.4",
+            "V09 69–72"
+          ],
+          "result": "index, middle",
+          "independentSourceReview": "Visual group accepted after native closeups; pedagogical teacher acceptance not implied."
+        },
+        "fingers": [
+          "index",
+          "middle"
+        ]
       }
     },
     {
@@ -586,7 +603,7 @@
       ],
       "lane": "right",
       "glyph": "small",
-      "technique": "Три пальца «поднимаются» — как «Те».",
+      "technique": "Правая рука: средний, безымянный и мизинец вместе, движение кистью как в показе «Те». Повторные показы: V03 00:18–00:22 и V05 01:14–01:17.",
       "status": "confirmed",
       "sources": [
         {
@@ -610,23 +627,32 @@
         "gain": 0.45
       },
       "hand": {
-        "shape": "count",
-        "count": 3,
-        "hint": "3 пальца поднимаются, как «Те»",
-        "short": "3 пальца вверх, как «Те»",
-        "note": "Количество подтверждено. Какие именно анатомические пальцы работают — по доступным кадрам и речи однозначно не установлено.",
+        "shape": "fingers",
+        "hint": "Средний, безымянный и мизинец вместе",
+        "short": "3 пальца вместе",
+        "note": "Анатомический состав сверен по последовательности кадров, положению большого и указательного и повторным показам, а не выводится только из числа пальцев.",
         "status": "confirmed",
         "source": {
           "video": "V03",
           "t": "00:18"
         },
         "review": {
-          "date": "2026-12-02",
-          "video": "V03",
-          "interval": "00:18–00:23",
-          "method": "visual + cached ASR",
-          "result": "Известно количество; анатомический состав группы не установлен. Без догадки по числу."
-        }
+          "date": "2026-12-03",
+          "method": "Original split-screen performance: visible separated index and three neighboring active fingers, repeated in V05 and V03. ASR used only for approximate syllable alignment.",
+          "sources": [
+            "V03 18.14–21.78",
+            "V05 74.04–76.58",
+            "V05 01:36.28 and01:40.60 split-screen performance",
+            "V03 01:21.08–01:21.36 split-screen performance"
+          ],
+          "result": "middle, ring, little",
+          "independentSourceReview": "Visual group accepted after native closeups; pedagogical teacher acceptance not implied."
+        },
+        "fingers": [
+          "middle",
+          "ring",
+          "little"
+        ]
       }
     },
     {
